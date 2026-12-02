@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Візуалізація вимірювань радару</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="title-block">
+            <h1>Радарний індикатор (Полярні координати)</h1>
+            <p class="subtitle">Візуалізація даних емулятора в реальному часі через WebSocket</p>
+        </div>
+        <div class="status-controls">
+            <span id="ws-status" class="badge badge-offline">Відключено</span>
+            <button id="reconnect-btn" type="button" class="btn btn-secondary">Перепідключити</button>
+        </div>
+    </header>
+
+    <main class="layout">
+        <section class="radar-panel">
+            <div class="telemetry-bar">
+                <div class="metric">
+                    <span class="metric-label">Кут зондування</span>
+                    <span id="angle-value" class="metric-value">0°</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Точок на екрані</span>
+                    <span id="points-value" class="metric-value">0</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Обертів антени</span>
+                    <span id="rotations-value" class="metric-value">0</span>
+                </div>
+            </div>
+
+            <div id="radar-plot" class="radar-plot"></div>
+        </section>
+
+        <aside class="control-panel">
+            <h2>Параметри радара (API)</h2>
+            <form id="config-form" class="config-form">
+                <label class="field">
+                    <span>Вимірювань за оберт (1–360)</span>
+                    <input id="measurementsPerRotation" name="measurementsPerRotation" type="number" min="1" max="360"
+                        step="1" required />
+                </label>
+
+                <label class="field">
+                    <span>Швидкість обертання, RPM (0.1–60)</span>
+                    <input id="rotationSpeed" name="rotationSpeed" type="number" min="0.1" max="60" step="0.1"
+                        required />
+                </label>
+
+                <label class="field">
+                    <span>Кількість цілей (1–50)</span>
+                    <input id="numberOfTargets" name="numberOfTargets" type="number" min="1" max="50" step="1"
+                        required />
+                </label>
+
+                <label class="field">
+                    <span>Швидкість цілей, км/год (0–20000)</span>
+                    <input id="targetSpeed" name="targetSpeed" type="number" min="0" max="20000" step="100" required />
+                </label>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Застосувати</button>
+                    <button id="refresh-config-btn" type="button" class="btn btn-secondary">Оновити з сервера</button>
+                </div>
+            </form>
+
+            <div id="api-message" class="api-message" aria-live="polite"></div>
+
+            <hr class="divider" />
+
+            <div class="extra-controls">
+                <button id="clear-trails-btn" type="button" class="btn btn-secondary full-width">Очистити слід на
+                    екрані</button>
+            </div>
+
+            <div class="legend-note">
+                <strong>Як читати графік:</strong>
+                <ul>
+                    <li>0° розташовано вгорі (північ), відлік за годинниковою стрілкою.</li>
+                    <li>Радіус показує відстань у кілометрах (зона 200×200 км, максимум ≈141 км).</li>
+                    <li>Колір точки відображає <code>log₁₀(power)</code>, а прозорість зменшується протягом 4 обертів
+                        антени.</li>
+                </ul>
+            </div>
+        </aside>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
